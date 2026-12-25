@@ -122,7 +122,9 @@ body {
   --h6-color: var(--text-muted);
   --heading-spacing: 1.65em;
   --p-spacing: 1em;
-  --list-spacing: .24em;
+  --list-spacing: .14em;
+  --indentation-guide-color: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  --indentation-guide-color-active: color-mix(in srgb, var(--text-accent) 48%, transparent);
 }
 
 /* Let the host place, size and collapse panes. */
@@ -174,28 +176,65 @@ body:not(.is-mobile) .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-
   color: var(--text-normal);
 }
 
+/* Use the file path, not the display label. Keep the native disclosure control and type tag. */
+.nav-folder-title {
+  --ll-nav-icon: var(--ll-folder-open);
+  --ll-nav-ink: var(--text-accent);
+}
+.nav-folder.is-collapsed > .nav-folder-title {
+  --ll-nav-icon: var(--ll-folder-closed);
+  --ll-nav-ink: color-mix(in srgb, var(--text-accent) 45%, var(--text-muted));
+}
+
+.nav-file-title {
+  --ll-nav-icon: var(--ll-file);
+  --ll-nav-ink: currentColor;
+}
+.nav-file-title:is([data-path$=".md" i], [data-path$=".markdown" i]) { --ll-nav-icon: var(--ll-file-text); }
+.nav-file-title[data-path$=".canvas" i] { --ll-nav-icon: var(--ll-layout-dashboard); }
+.nav-file-title[data-path$=".base" i] { --ll-nav-icon: var(--ll-database); }
+.nav-file-title:is([data-path$=".excalidraw" i], [data-path$=".excalidraw.md" i]) { --ll-nav-icon: var(--ll-pen-tool); }
+.nav-file-title[data-path$=".pdf" i] { --ll-nav-icon: var(--ll-file-type); --ll-nav-ink: var(--ll-task-alert); }
+.nav-file-title:is([data-path$=".htm" i], [data-path$=".html" i]) { --ll-nav-icon: var(--ll-globe); }
+.nav-file-title:is([data-path$=".epub" i], [data-path$=".mobi" i], [data-path$=".azw3" i]) { --ll-nav-icon: var(--ll-book-open); }
+.nav-file-title:is([data-path$=".txt" i], [data-path$=".log" i], [data-path$=".rtf" i], [data-path$=".doc" i], [data-path$=".docx" i]) {
+  --ll-nav-icon: var(--ll-notebook-text);
+}
+.nav-file-title:is([data-path$=".png" i], [data-path$=".jpg" i], [data-path$=".jpeg" i], [data-path$=".webp" i],
+  [data-path$=".gif" i], [data-path$=".svg" i], [data-path$=".bmp" i], [data-path$=".avif" i], [data-path$=".heic" i]) {
+  --ll-nav-icon: var(--ll-file-image);
+  --ll-nav-ink: var(--ll-task-info);
+}
+.nav-file-title:is([data-path$=".mp3" i], [data-path$=".wav" i], [data-path$=".m4a" i], [data-path$=".ogg" i],
+  [data-path$=".flac" i], [data-path$=".aac" i], [data-path$=".opus" i], [data-path$=".3gp" i]) { --ll-nav-icon: var(--ll-file-audio); }
+.nav-file-title:is([data-path$=".mp4" i], [data-path$=".mov" i], [data-path$=".mkv" i], [data-path$=".webm" i],
+  [data-path$=".ogv" i], [data-path$=".m4v" i], [data-path$=".avi" i]) { --ll-nav-icon: var(--ll-file-video); }
+.nav-file-title:is([data-path$=".csv" i], [data-path$=".tsv" i], [data-path$=".xls" i], [data-path$=".xlsx" i], [data-path$=".ods" i]) {
+  --ll-nav-icon: var(--ll-file-spreadsheet);
+}
+.nav-file-title:is([data-path$=".ppt" i], [data-path$=".pptx" i], [data-path$=".key" i]) { --ll-nav-icon: var(--ll-presentation); }
+.nav-file-title:is([data-path$=".zip" i], [data-path$=".rar" i], [data-path$=".7z" i], [data-path$=".tar" i], [data-path$=".gz" i]) {
+  --ll-nav-icon: var(--ll-file-archive);
+}
+.nav-file-title:is([data-path$=".json" i], [data-path$=".jsonl" i], [data-path$=".yaml" i], [data-path$=".yml" i], [data-path$=".toml" i]) {
+  --ll-nav-icon: var(--ll-file-json);
+}
+.nav-file-title:is([data-path$=".py" i], [data-path$=".js" i], [data-path$=".ts" i], [data-path$=".jsx" i],
+  [data-path$=".tsx" i], [data-path$=".css" i], [data-path$=".sh" i], [data-path$=".go" i], [data-path$=".rs" i],
+  [data-path$=".java" i], [data-path$=".sql" i], [data-path$=".xml" i], [data-path$=".ipynb" i]) { --ll-nav-icon: var(--ll-file-code-2); }
+.nav-file-title.is-active { --ll-nav-ink: currentColor; }
+
 @supports (mask-image: none) {
-  .nav-folder-title-content::before,
-  .nav-file-title[data-path$=".md" i] > .nav-file-title-content::before {
+  :is(.nav-folder-title, .nav-file-title) > :is(.nav-folder-title-content, .nav-file-title-content)::before {
     content: "";
     display: inline-block;
-    vertical-align: -.18em;
-    width: 1.2em;
-    height: 1.2em;
+    vertical-align: -.2em;
+    width: 1.24em;
+    height: 1.24em;
     margin-inline-end: .55em;
-    background-color: currentColor;
-    opacity: .8;
-    mask: var(--ll-file-text) center / contain no-repeat;
+    background-color: var(--ll-nav-ink);
+    mask: var(--ll-nav-icon) center / contain no-repeat;
     pointer-events: none;
-  }
-
-  .nav-folder-title-content::before {
-    mask-image: var(--ll-folder-open);
-    background-color: var(--text-muted);
-  }
-
-  .nav-folder.is-collapsed > .nav-folder-title > .nav-folder-title-content::before {
-    mask-image: var(--ll-folder-closed);
   }
 }
 
@@ -364,6 +403,48 @@ body {
   max-width: none;
 }
 
+/* Let CM6 measure the marker spacing so wrapped text follows the first line. */
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-list-line:not(.HyperMD-task-line) > .cm-formatting-list-ul {
+  padding-inline-end: .52em;
+}
+
+.markdown-rendered ul > li > .list-bullet,
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-list-line .list-bullet {
+  --list-marker-color: var(--text-accent);
+  --list-bullet-size: .4em;
+  --list-bullet-radius: 50%;
+}
+
+.markdown-rendered :is(ul, ol) ul > li > .list-bullet::after,
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-list-line-2 .list-bullet::after {
+  background-color: transparent;
+  border: 1.5px solid var(--text-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  width: .47em;
+  height: .47em;
+}
+
+.markdown-rendered :is(ul, ol) :is(ul, ol) ul > li > .list-bullet::after,
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-list-line:not(.HyperMD-list-line-1, .HyperMD-list-line-2) .list-bullet::after {
+  background-color: var(--text-faint);
+  border: none;
+  border-radius: 1px;
+  width: .3em;
+  height: .3em;
+}
+
+.markdown-rendered ul > li:has(> :is(ul, ol)),
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-list-line:has(> .cm-fold-indicator) {
+  font-weight: 600;
+  padding-top: .4em;
+}
+.markdown-rendered ul > li > :is(ul, ol) { font-weight: var(--font-normal, 400); }
+.markdown-rendered li > a.external-link,
+.markdown-source-view.mod-cm6 .HyperMD-list-line :is(.cm-url, .cm-link) {
+  overflow-wrap: anywhere;
+}
+
 /* Only target each task's own input. Nested tasks have independent states. */
 :is(.task-list-item, .HyperMD-task-line)[data-task="x" i] { --ll-status: var(--ll-check); }
 :is(.task-list-item, .HyperMD-task-line)[data-task="/"] { --ll-status: var(--ll-circle-dot); --ll-ink: var(--text-accent); }
@@ -455,4 +536,20 @@ body {
   --ll-circle-arrow-right: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-circle-arrow-right%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%3Cpath%20d%3D%22M8%2012h8%22%20/%3E%3Cpath%20d%3D%22m12%2016%204-4-4-4%22%20/%3E%3C/svg%3E");
   --ll-circle-help: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-circle-help%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%3Cpath%20d%3D%22M9.09%209a3%203%200%200%201%205.83%201c0%202-3%203-3%203%22%20/%3E%3Cpath%20d%3D%22M12%2017h.01%22%20/%3E%3C/svg%3E");
   --ll-circle-minus: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-circle-minus%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%3Cpath%20d%3D%22M8%2012h8%22%20/%3E%3C/svg%3E");
+  --ll-book-open: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-book-open%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M12%207v14%22%20/%3E%3Cpath%20d%3D%22M3%2018a1%201%200%200%201-1-1V4a1%201%200%200%201%201-1h5a4%204%200%200%201%204%204%204%204%200%200%201%204-4h5a1%201%200%200%201%201%201v13a1%201%200%200%201-1%201h-6a3%203%200%200%200-3%203%203%203%200%200%200-3-3z%22%20/%3E%3C/svg%3E");
+  --ll-database: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-database%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225%22%20rx%3D%229%22%20ry%3D%223%22%20/%3E%3Cpath%20d%3D%22M3%205V19A9%203%200%200%200%2021%2019V5%22%20/%3E%3Cpath%20d%3D%22M3%2012A9%203%200%200%200%2021%2012%22%20/%3E%3C/svg%3E");
+  --ll-file: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3C/svg%3E");
+  --ll-file-archive: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-archive%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M10%2012v-1%22%20/%3E%3Cpath%20d%3D%22M10%2018v-2%22%20/%3E%3Cpath%20d%3D%22M10%207V6%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M15.5%2022H18a2%202%200%200%200%202-2V7l-5-5H6a2%202%200%200%200-2%202v16a2%202%200%200%200%20.274%201.01%22%20/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2220%22%20r%3D%222%22%20/%3E%3C/svg%3E");
+  --ll-file-audio: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-audio%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M17.5%2022h.5a2%202%200%200%200%202-2V7l-5-5H6a2%202%200%200%200-2%202v3%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M2%2019a2%202%200%201%201%204%200v1a2%202%200%201%201-4%200v-4a6%206%200%200%201%2012%200v4a2%202%200%201%201-4%200v-1a2%202%200%201%201%204%200%22%20/%3E%3C/svg%3E");
+  --ll-file-code-2: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-code-2%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M4%2022h14a2%202%200%200%200%202-2V7l-5-5H6a2%202%200%200%200-2%202v4%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22m5%2012-3%203%203%203%22%20/%3E%3Cpath%20d%3D%22m9%2018%203-3-3-3%22%20/%3E%3C/svg%3E");
+  --ll-file-image: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-image%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2212%22%20r%3D%222%22%20/%3E%3Cpath%20d%3D%22m20%2017-1.296-1.296a2.41%202.41%200%200%200-3.408%200L9%2022%22%20/%3E%3C/svg%3E");
+  --ll-file-json: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-json%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M10%2012a1%201%200%200%200-1%201v1a1%201%200%200%201-1%201%201%201%200%200%201%201%201v1a1%201%200%200%200%201%201%22%20/%3E%3Cpath%20d%3D%22M14%2018a1%201%200%200%200%201-1v-1a1%201%200%200%201%201-1%201%201%200%200%201-1-1v-1a1%201%200%200%200-1-1%22%20/%3E%3C/svg%3E");
+  --ll-file-spreadsheet: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-spreadsheet%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M8%2013h2%22%20/%3E%3Cpath%20d%3D%22M14%2013h2%22%20/%3E%3Cpath%20d%3D%22M8%2017h2%22%20/%3E%3Cpath%20d%3D%22M14%2017h2%22%20/%3E%3C/svg%3E");
+  --ll-file-type: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-type%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22M9%2013v-1h6v1%22%20/%3E%3Cpath%20d%3D%22M12%2012v6%22%20/%3E%3Cpath%20d%3D%22M11%2018h2%22%20/%3E%3C/svg%3E");
+  --ll-file-video: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-file-video%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V7Z%22%20/%3E%3Cpath%20d%3D%22M14%202v4a2%202%200%200%200%202%202h4%22%20/%3E%3Cpath%20d%3D%22m10%2011%205%203-5%203v-6Z%22%20/%3E%3C/svg%3E");
+  --ll-globe: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-globe%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%3Cpath%20d%3D%22M12%202a14.5%2014.5%200%200%200%200%2020%2014.5%2014.5%200%200%200%200-20%22%20/%3E%3Cpath%20d%3D%22M2%2012h20%22%20/%3E%3C/svg%3E");
+  --ll-layout-dashboard: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-layout-dashboard%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Crect%20width%3D%227%22%20height%3D%229%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%2214%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%229%22%20x%3D%2214%22%20y%3D%2212%22%20rx%3D%221%22%20/%3E%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%223%22%20y%3D%2216%22%20rx%3D%221%22%20/%3E%3C/svg%3E");
+  --ll-notebook-text: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-notebook-text%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M2%206h4%22%20/%3E%3Cpath%20d%3D%22M2%2010h4%22%20/%3E%3Cpath%20d%3D%22M2%2014h4%22%20/%3E%3Cpath%20d%3D%22M2%2018h4%22%20/%3E%3Crect%20width%3D%2216%22%20height%3D%2220%22%20x%3D%224%22%20y%3D%222%22%20rx%3D%222%22%20/%3E%3Cpath%20d%3D%22M9.5%208h5%22%20/%3E%3Cpath%20d%3D%22M9.5%2012H16%22%20/%3E%3Cpath%20d%3D%22M9.5%2016H14%22%20/%3E%3C/svg%3E");
+  --ll-pen-tool: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-pen-tool%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M15.707%2021.293a1%201%200%200%201-1.414%200l-1.586-1.586a1%201%200%200%201%200-1.414l5.586-5.586a1%201%200%200%201%201.414%200l1.586%201.586a1%201%200%200%201%200%201.414z%22%20/%3E%3Cpath%20d%3D%22m18%2013-1.375-6.874a1%201%200%200%200-.746-.776L3.235%202.028a1%201%200%200%200-1.207%201.207L5.35%2015.879a1%201%200%200%200%20.776.746L13%2018%22%20/%3E%3Cpath%20d%3D%22m2.3%202.3%207.286%207.286%22%20/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222%22%20/%3E%3C/svg%3E");
+  --ll-presentation: url("data:image/svg+xml,%3Csvg%20class%3D%22lucide%20lucide-presentation%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M2%203h20%22%20/%3E%3Cpath%20d%3D%22M21%203v11a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V3%22%20/%3E%3Cpath%20d%3D%22m7%2021%205-5%205%205%22%20/%3E%3C/svg%3E");
 }

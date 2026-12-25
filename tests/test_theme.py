@@ -54,6 +54,59 @@ class Theme(unittest.TestCase):
         self.assertEqual(self.icon('.nav-folder-title-content', '::before'), 'lucide-folder-closed')
         self.assertEqual(self.icon('.nav-file-title-content', '::before'), 'lucide-file-text')
 
+    def test_file_icons_match_the_final_extension(self):
+        files = {
+            '笔记.MD': 'file-text', '画板.canvas': 'layout-dashboard', '资料.base': 'database',
+            '文档.Pdf': 'file-type', '封面.PNG': 'file-image', '录音.m4a': 'file-audio',
+            '电影.mp4': 'file-video', '文章.htm': 'globe', '书.epub': 'book-open',
+            '图纸.excalidraw.md': 'pen-tool', '示意.excalidraw': 'pen-tool',
+            '脚本.py': 'file-code-2', '日志.jsonl': 'file-json', '归档.tar.gz': 'file-archive',
+            '条目.csv': 'file-spreadsheet', '演讲.pptx': 'presentation', '文字.txt': 'notebook-text',
+            '草稿.pdf.bak': 'file', 'LICENSE': 'file',
+        }
+        self.render(''.join(f'<div class="nav-file-title" data-path="A.md/{name}">'
+                            f'<div class="nav-file-title-content" id="f{i}">{name}</div></div>'
+                            for i, name in enumerate(files)))
+        for i, (name, icon) in enumerate(files.items()):
+            with self.subTest(name=name):
+                self.assertEqual(self.icon(f'#f{i}', '::before'), 'lucide-' + icon)
+                self.assertEqual(self.style(f'#f{i}', 'pointer-events', '::before'), 'none')
+
+    def test_list_depth_and_grouping_in_both_views(self):
+        self.render('''<style>
+            .list-bullet::after {content:''; border-radius:50%; background-color:gray}
+            .markdown-rendered .task-list-item > .list-bullet {display:none}
+            </style><div class="markdown-rendered"><ul><li id="r1"><span class="list-bullet"></span>Root
+            <ul><li id="r2"><span class="list-bullet"></span>索引
+            <ul><li id="r3"><span class="list-bullet"></span>文档解析</li></ul></li></ul></li>
+            <li class="task-list-item"><span class="list-bullet"></span><input type="checkbox"></li></ul></div>
+            <div class="markdown-source-view mod-cm6 is-live-preview">''' + ''.join(
+            f'<div id="e{i}" class="cm-line HyperMD-list-line HyperMD-list-line-{i}">'
+            + ('<div class="cm-fold-indicator"></div>' if i < 3 else '') +
+            f'<span class="cm-formatting-list"><span class="list-bullet"></span></span><span class="cm-list-{i}">Item</span></div>'
+            for i in (1, 2, 3)) + '</div>')
+        for view, path in [('r', ' > .list-bullet'), ('e', ' .list-bullet')]:
+            with self.subTest(view=view):
+                shapes = [(self.style(f'#{view}{i}' + path, 'border-radius', '::after'),
+                           self.style(f'#{view}{i}' + path, 'background-color', '::after')) for i in (1, 2, 3)]
+                self.assertEqual(len(set(shapes)), 3)
+                self.assertGreater(int(self.style(f'#{view}2', 'font-weight')),
+                                   int(self.style(f'#{view}3', 'font-weight')))
+        self.assertEqual(self.style('.task-list-item .list-bullet', 'display'), 'none')
+
+    def test_live_preview_aligns_bullet_and_task_text_without_changing_source(self):
+        self.render('''<style>
+            .cm-formatting-list-ul {display:inline-block; width:22px}
+            .task-list-label {display:inline-block; width:30px}
+            </style><div class="markdown-source-view mod-cm6 is-live-preview">
+            <div class="HyperMD-list-line"><span class="cm-formatting-list-ul"></span><span id="item">AI</span></div>
+            <div class="HyperMD-task-line"><label class="task-list-label"></label><span id="task">RAG</span></div></div>''')
+        offset = self.page.evaluate('''Math.abs(document.querySelector('#item').getBoundingClientRect().left -
+            document.querySelector('#task').getBoundingClientRect().left)''')
+        self.assertLessEqual(offset, 1)
+        self.page.locator('.markdown-source-view').evaluate("el=>el.classList.remove('is-live-preview')")
+        self.assertEqual(self.style('.cm-formatting-list-ul', 'padding-inline-end'), '0px')
+
     def test_task_meanings_in_both_views(self):
         for mark, icon in {'/': 'circle-dot', '!': 'triangle-alert', '>': 'circle-arrow-right',
                            '*': 'star', '?': 'circle-help', '-': 'circle-minus', 'x': 'check'}.items():

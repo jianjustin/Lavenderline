@@ -9,6 +9,12 @@ A light and dark Obsidian theme with neutral surfaces, lavender highlights and a
 
 The theme works offline. The optional [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin exposes the accent, corner radius and note font size. The default note size is 15px. Enable **Readable line length** for a 720px writing column. Long code lines scroll inside the code block in Reading view and with the editor in Live Preview.
 
+## Files and outlines
+
+Expanded and collapsed folders have different Lucide icons. Files use their final extension, including compound names like `.excalidraw.md`. The theme distinguishes notes, Canvas, Bases, drawings, PDF, images, audio, video, web pages, ebooks, documents, spreadsheets, presentations, archives, code and data. Unrecognized files get a plain file icon. Obsidian controls which files are visible.
+
+In Reading view and Live Preview, nested bullets progress from solid dots to rings to small squares. Parent items are emphasized and long links wrap inside the list. Raw Source mode keeps its Markdown markers.
+
 ## Task icons
 
 Type a marker in Markdown to set its meaning. These are visual styles only. Obsidian and other plugins determine how checkbox clicks and completion counts work.
