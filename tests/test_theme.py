@@ -1,0 +1,118 @@
+"""Render representative Obsidian elements in Chromium, without opening a vault."""
+
+import os
+import re
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+CSS = (Path(__file__).resolve().parents[1] / 'theme.css').read_text()
+
+
+def luminance(rgb):
+    if rgb.startswith('color(srgb '):
+        values = [float(c) for c in rgb[11:-1].split()]
+    else:
+        values = [int(c) / 255 for c in re.findall(r'\d+', rgb)]
+    assert len(values) == 3, rgb
+    return sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4)
+               for w, v in zip((.2126, .7152, .0722), values, strict=True))
+
+
+class Theme(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        browser = pw.chromium.launch(channel=os.getenv('CHROME_CHANNEL'))
+        cls.addClassCleanup(browser.close)
+        cls.page = browser.new_page(viewport={'width': 340, 'height': 600})
+
+    def render(self, html, mode='light'):
+        self.page.set_content(f'<body class="theme-{mode}">{html}</body>')
+        self.page.add_style_tag(content=CSS)
+
+    def style(self, selector, prop, pseudo=None):
+        return self.page.locator(selector).evaluate(
+            '(el, [prop, pseudo]) => getComputedStyle(el, pseudo).getPropertyValue(prop)',
+            [prop, pseudo])
+
+    def icon(self, selector, pseudo):
+        url = self.style(selector, 'mask-image', pseudo)
+        self.assertTrue(url.startswith('url("data:image/svg+xml,'), selector)
+        return self.page.evaluate('''async url => {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const svg = new DOMParser().parseFromString(decodeURIComponent(url.split(',')[1]), 'image/svg+xml');
+            return svg.documentElement.classList[1];
+        }''', url[5:-2])
+
+    def test_tree_icons_follow_folder_state(self):
+        self.render('''<div class="nav-folder"><div class="nav-folder-title" data-path="Notes">
+            <div class="nav-folder-title-content">Notes</div></div></div>
+            <div class="nav-file-title" data-path="A.md"><div class="nav-file-title-content">A</div></div>''')
+        self.assertEqual(self.icon('.nav-folder-title-content', '::before'), 'lucide-folder-open')
+        self.page.locator('.nav-folder').evaluate("el => el.classList.add('is-collapsed')")
+        self.assertEqual(self.icon('.nav-folder-title-content', '::before'), 'lucide-folder-closed')
+        self.assertEqual(self.icon('.nav-file-title-content', '::before'), 'lucide-file-text')
+
+    def test_task_meanings_in_both_views(self):
+        for mark, icon in {'/': 'circle-dot', '!': 'triangle-alert', '>': 'circle-arrow-right',
+                           '*': 'star', '?': 'circle-help', '-': 'circle-minus', 'x': 'check'}.items():
+            with self.subTest(mark=mark):
+                checkbox = '<input class="task-list-item-checkbox" checked type="checkbox">'
+                self.render(f'''<ul class="markdown-rendered"><li class="task-list-item is-checked" data-task="{mark}">{checkbox}
+                    <ul><li class="task-list-item" data-task=""><input type="checkbox" class="task-list-item-checkbox" id="child"></li></ul>
+                    </li></ul><div class="markdown-source-view mod-cm6"><div class="HyperMD-task-line" data-task="{mark}">
+                    <label class="task-list-label">{checkbox}</label></div></div>''')
+                for selector in ['li > :checked', 'label > :checked']:
+                    self.assertEqual(self.icon(selector, '::after'), 'lucide-' + icon)
+                self.assertEqual(self.style('#child', 'mask-image', '::after'), 'none')
+
+    def test_nested_unknown_task_keeps_host_marker(self):
+        self.render('''<style>input:checked::after { mask-image: linear-gradient(red, blue) }</style>
+            <li class="task-list-item" data-task="/"><ul><li class="task-list-item" data-task="z">
+            <input type="checkbox" checked class="task-list-item-checkbox"></li></ul></li>''')
+        self.assertIn('linear-gradient', self.style('input', 'mask-image', '::after'))
+
+    def test_offline_distribution(self):
+        self.assertIn('Lucide Contributors', CSS)
+        self.assertNotRegex(CSS, r'''@import|url\(["']?(?!data:)[a-z]+://''')
+
+    def test_default_contrast(self):
+        for mode in ['light', 'dark']:
+            self.render('<main style="background:var(--background-primary)"></main>', mode)
+            bg = luminance(self.style('main', 'background-color'))
+            for name in ['normal', 'muted', 'accent']:
+                self.page.locator('main').evaluate(f"el => el.style.color='var(--text-{name})'")
+                fg = luminance(self.style('main', 'color'))
+                self.assertGreaterEqual((max(bg, fg) + .05) / (min(bg, fg) + .05), 4.5, (mode, name))
+
+    def test_callouts_accept_legacy_and_current_host_colors(self):
+        for color in ('0, 191, 188', '#00bfbc'):
+            self.render(f'<aside class="callout" style="--callout-color:{color}"></aside>')
+            self.assertEqual(self.style('aside', 'border-top-width'), '1px')
+
+    def test_editor_code_background_covers_long_line(self):
+        self.render('''<style>.markdown-source-view.mod-cm6.is-readable-line-width .cm-line {max-width: 720px}</style>
+            <div class="markdown-source-view mod-cm6 is-readable-line-width"><div class="cm-scroller">
+            <div class="cm-line HyperMD-codeblock">''' + 'word ' * 150 + '</div></div></div>')
+        self.assertTrue(self.page.locator('.cm-line').evaluate('el => el.clientWidth >= el.scrollWidth'))
+        self.assertTrue(self.page.locator('.cm-scroller').evaluate('el => el.scrollWidth > el.clientWidth'))
+
+    def test_long_code_scrolls_inside_reading_view(self):
+        self.render('<div class="markdown-rendered"><pre><code>' + 'word ' * 150 + '</code></pre></div>')
+        self.assertTrue(self.page.locator('pre').evaluate('el => {el.scrollLeft = 50; return el.scrollLeft > 0 && document.body.scrollWidth <= innerWidth}'))
+
+    def test_style_settings_reach_controls(self):
+        self.render('''<style>.markdown-preview-view { font-size: 16px }</style>
+            <div class="markdown-reading-view"><div class="markdown-preview-view"></div></div>
+            <input type="text">''', 'dark')
+        self.page.locator('body').evaluate('''el => el.style.cssText =
+            '--lavenderline-accent:#ff0000; --lavenderline-radius:9px; --lavenderline-font-size:17px' ''')
+        self.assertEqual(self.style('.markdown-preview-view', 'font-size'), '17px')
+        self.assertEqual(self.style('input', 'border-radius'), '9px')
+        self.page.locator('input').focus()
+        self.assertEqual(self.style('input', 'border-top-color'), 'rgb(255, 0, 0)')
