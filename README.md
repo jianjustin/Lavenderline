@@ -1,23 +1,43 @@
 # Lavenderline
 
-A light and dark Obsidian theme with neutral surfaces, lavender highlights and a compact file tree. Inspired by [shadcn/ui](https://ui.shadcn.com/) and the task list design of [Things](https://github.com/colineckert/obsidian-things).
+English · [简体中文](README.zh-CN.md)
+
+Lavenderline is an Obsidian theme with neutral surfaces, lavender accents and a compact file explorer. Its design draws on [shadcn/ui](https://ui.shadcn.com/) and the [Things theme for Obsidian](https://github.com/colineckert/obsidian-things).
+
+## Features
+
+- **Light and dark palettes** with lavender highlights for links, active items and keyboard focus.
+- **Compact desktop navigation** with a highlighted active tab, Lucide icons for folders and file types, and a scrollable status bar in narrow windows.
+- **Reading view and Live Preview styling** for headings, tags, tables and callouts. Nested bullets change shape by depth, and long code lines can scroll horizontally.
+- **Eight task states** with distinct icons for custom markers and independent styling for nested tasks.
+- **Optional customization** for accent color, corner radius and note font size through Style Settings.
+- **Offline operation** with bundled icons and system fonts.
 
 ## Install
 
-1. Create `<vault>/.obsidian/themes/Lavenderline/` and copy `theme.css` and `manifest.json` into it.
-2. In **Settings → Appearance → Themes**, select **Lavenderline**. Switch back to your previous theme to undo.
+The theme manifest specifies Obsidian 1.5.0 as the minimum version.
 
-The theme works offline. The optional [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin exposes the accent, corner radius and note font size. The default note size is 15px. Enable **Readable line length** for a 720px writing column. Long code lines scroll inside the code block in Reading view and with the editor in Live Preview.
+1. Download `theme.css` and `manifest.json` from [GitHub Releases](https://github.com/jianjustin/Lavenderline/releases/latest).
+2. Create `<vault>/.obsidian/themes/Lavenderline/` and put both files directly in that folder.
+3. In Obsidian, open **Settings → Appearance → Themes** and select **Lavenderline**.
+
+To update, replace both files with those from the new release. To switch back, select your previous theme in the same settings menu.
+
+## Customize
+
+Open **Settings → Style Settings → Lavenderline** to set the accent color (default `#8b7cf6`), corner radius (default `6px`) and note font size (default `15px`). These controls are available through the optional [Style Settings plugin](https://github.com/mgmeyers/obsidian-style-settings).
+
+Enable **Settings → Editor → Readable line length** for a maximum content width of `720px`. Long code lines scroll inside the code block in Reading view and with the editor in Live Preview.
 
 ## Files and outlines
 
-Expanded and collapsed folders have different Lucide icons. Files use their final extension, including compound names like `.excalidraw.md`. The theme distinguishes notes, Canvas, Bases, drawings, PDF, images, audio, video, web pages, ebooks, documents, spreadsheets, presentations, archives, code and data. Unrecognized files get a plain file icon. Obsidian controls which files are visible.
+Expanded and collapsed folders have different Lucide icons. File icons follow the filename suffix, including compound suffixes like `.excalidraw.md`. The theme distinguishes notes, Canvas, Bases, drawings, PDFs, images, audio, video, web pages, ebooks, documents, spreadsheets, presentations, archives, code and data. Unrecognized files get a plain file icon. Obsidian controls which files appear in the explorer.
 
 In Reading view and Live Preview, nested bullets progress from solid dots to rings to small squares. Parent items are emphasized and long links wrap inside the list. Raw Source mode keeps its Markdown markers.
 
 ## Task icons
 
-Type a marker in Markdown to set its meaning. These are visual styles only. Obsidian and other plugins determine how checkbox clicks and completion counts work.
+Use these Markdown markers to display task states. Obsidian and installed plugins control checkbox behavior and completion counts.
 
 | Markdown | Meaning |
 | --- | --- |
