@@ -49,6 +49,7 @@ class Theme(unittest.TestCase):
         self.render('''<div class="nav-folder"><div class="nav-folder-title" data-path="Notes">
             <div class="nav-folder-title-content">Notes</div></div></div>
             <div class="nav-file-title" data-path="A.md"><div class="nav-file-title-content">A</div></div>''')
+        self.assertEqual(int(self.style('.nav-folder-title-content', 'font-weight')), 400)
         self.assertEqual(self.icon('.nav-folder-title-content', '::before'), 'lucide-folder-open')
         self.page.locator('.nav-folder').evaluate("el => el.classList.add('is-collapsed')")
         self.assertEqual(self.icon('.nav-folder-title-content', '::before'), 'lucide-folder-closed')
@@ -90,8 +91,8 @@ class Theme(unittest.TestCase):
                 shapes = [(self.style(f'#{view}{i}' + path, 'border-radius', '::after'),
                            self.style(f'#{view}{i}' + path, 'background-color', '::after')) for i in (1, 2, 3)]
                 self.assertEqual(len(set(shapes)), 3)
-                self.assertGreater(int(self.style(f'#{view}2', 'font-weight')),
-                                   int(self.style(f'#{view}3', 'font-weight')))
+                self.assertGreater(float(self.style(f'#{view}2', 'padding-top')[:-2]), 0)
+                self.assertEqual(float(self.style(f'#{view}3', 'padding-top')[:-2]), 0)
         self.assertEqual(self.style('.task-list-item .list-bullet', 'display'), 'none')
 
     def test_live_preview_aligns_bullet_and_task_text_without_changing_source(self):

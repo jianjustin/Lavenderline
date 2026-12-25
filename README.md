@@ -33,7 +33,7 @@ Enable **Settings → Editor → Readable line length** for a maximum content wi
 
 Expanded and collapsed folders have different Lucide icons. File icons follow the filename suffix, including compound suffixes like `.excalidraw.md`. The theme distinguishes notes, Canvas, Bases, drawings, PDFs, images, audio, video, web pages, ebooks, documents, spreadsheets, presentations, archives, code and data. Unrecognized files get a plain file icon. Obsidian controls which files appear in the explorer.
 
-In Reading view and Live Preview, nested bullets progress from solid dots to rings to small squares. Parent items are emphasized and long links wrap inside the list. Raw Source mode keeps its Markdown markers.
+In Reading view and Live Preview, nested bullets progress from solid dots to rings to small squares. Parent items get extra spacing above and long links wrap inside the list. Raw Source mode keeps its Markdown markers.
 
 ## Task icons
 
