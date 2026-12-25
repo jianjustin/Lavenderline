@@ -1,7 +1,6 @@
 """Render representative Obsidian elements in Chromium, without opening a vault."""
 
 import os
-import re
 import unittest
 from pathlib import Path
 
@@ -11,10 +10,7 @@ CSS = (Path(__file__).resolve().parents[1] / 'theme.css').read_text()
 
 
 def luminance(rgb):
-    if rgb.startswith('color(srgb '):
-        values = [float(c) for c in rgb[11:-1].split()]
-    else:
-        values = [int(c) / 255 for c in re.findall(r'\d+', rgb)]
+    values = [c / 255 for c in rgb]
     assert len(values) == 3, rgb
     return sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4)
                for w, v in zip((.2126, .7152, .0722), values, strict=True))
@@ -81,14 +77,47 @@ class Theme(unittest.TestCase):
         self.assertIn('Lucide Contributors', CSS)
         self.assertNotRegex(CSS, r'''@import|url\(["']?(?!data:)[a-z]+://''')
 
-    def test_default_contrast(self):
+    def contrast(self, fg, bg):
+        colors = self.page.evaluate('''colors => colors.map(color => {
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        })''', [fg, bg])
+        a, b = sorted(map(luminance, colors))
+        return (b + .05) / (a + .05)
+
+    def test_text_and_focus_contrast(self):
         for mode in ['light', 'dark']:
-            self.render('<main style="background:var(--background-primary)"></main>', mode)
-            bg = luminance(self.style('main', 'background-color'))
-            for name in ['normal', 'muted', 'accent']:
-                self.page.locator('main').evaluate(f"el => el.style.color='var(--text-{name})'")
-                fg = luminance(self.style('main', 'color'))
-                self.assertGreaterEqual((max(bg, fg) + .05) / (min(bg, fg) + .05), 4.5, (mode, name))
+            for accent in [None, '#fff', '#000', '#ff0']:
+                with self.subTest(mode=mode, accent=accent):
+                    self.render('''<main style="background:var(--background-primary)">
+                        <input type="text"></main>''', mode)
+                    if accent:
+                        self.page.locator('body').evaluate("(el,c)=>el.style.setProperty('--lavenderline-accent',c)", accent)
+                    self.page.locator('input').focus()
+                    bg = self.style('main', 'background-color')
+                    self.assertGreaterEqual(self.contrast(self.style('input', 'border-top-color'), bg), 3)
+                    for name in ['normal', 'muted', 'accent']:
+                        self.page.locator('main').evaluate(f"el => el.style.color='var(--text-{name})'")
+                        self.assertGreaterEqual(self.contrast(self.style('main', 'color'), bg), 4.5, name)
+
+    def test_cancelled_parent_does_not_strike_through_children(self):
+        self.render('''<ul><li class="task-list-item" data-task="-">Cancelled
+            <ul><li class="task-list-item" data-task="">Still open</li></ul></li></ul>''')
+        self.assertEqual(self.style('li:has(ul)', 'text-decoration-line'), 'none')
+        self.assertEqual(self.style('li li', 'color'), self.style('body', 'color'))
+
+    def test_narrow_status_bar_reserves_space(self):
+        self.render('''<style>body { margin:0 } .status-bar { position:fixed; bottom:0 }</style>
+            <main class="app-container" style="display:flex; flex-direction:column; height:100vh">
+            <section style="flex:1"></section><footer class="status-bar">Word count</footer></main>''')
+        self.assertTrue(self.page.evaluate('''document.querySelector('section').getBoundingClientRect().bottom
+            <= document.querySelector('footer').getBoundingClientRect().top'''))
+
+    def test_warning_has_distinct_edge_even_without_icon(self):
+        self.render('<aside class="callout" data-callout="warning"></aside><div class="callout"></div>')
+        self.assertNotEqual(self.style('aside', 'border-left-color'), self.style('div', 'border-left-color'))
 
     def test_callouts_accept_legacy_and_current_host_colors(self):
         for color in ('0, 191, 188', '#00bfbc'):
@@ -115,4 +144,6 @@ class Theme(unittest.TestCase):
         self.assertEqual(self.style('.markdown-preview-view', 'font-size'), '17px')
         self.assertEqual(self.style('input', 'border-radius'), '9px')
         self.page.locator('input').focus()
-        self.assertEqual(self.style('input', 'border-top-color'), 'rgb(255, 0, 0)')
+        red_focus = self.style('input', 'border-top-color')
+        self.page.locator('body').evaluate("el=>el.style.setProperty('--lavenderline-accent','#0000ff')")
+        self.assertNotEqual(self.style('input', 'border-top-color'), red_focus)

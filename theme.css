@@ -43,7 +43,7 @@ body.theme-light {
   --text-normal: #18181b;
   --text-muted: #61616b;
   --text-faint: #81818c;
-  --text-accent: color-mix(in srgb, var(--lavenderline-accent) 72%, #1a0056);
+  --text-accent: color-mix(in srgb, var(--lavenderline-accent) 44%, black);
   --text-on-accent: #ffffff;
   --ll-raised: #ffffff;
   --ll-task-alert: #b5402c;
@@ -63,7 +63,7 @@ body.theme-dark {
   --text-normal: #f4f4f5;
   --text-muted: #ababb5;
   --text-faint: #888892;
-  --text-accent: color-mix(in srgb, var(--lavenderline-accent) 58%, white);
+  --text-accent: color-mix(in srgb, var(--lavenderline-accent) 40%, white);
   --text-on-accent: #18181b;
   --ll-raised: #1d1d20;
   --ll-task-alert: #ff9182;
@@ -71,11 +71,21 @@ body.theme-dark {
   --ll-task-info: #83baff;
 }
 
+/* Keep custom accents legible against the canvas, even at the color extremes. */
+@supports (color: oklch(from red l c h)) {
+  body.theme-light {
+    --text-accent: oklch(from var(--lavenderline-accent) clamp(.32, l, .5) min(c, .17) h);
+  }
+  body.theme-dark {
+    --text-accent: oklch(from var(--lavenderline-accent) clamp(.77, l, .92) min(c, .14) h);
+  }
+}
+
 body {
   --lavenderline-accent: #8b7cf6;
   --lavenderline-radius: 6px;
   --lavenderline-font-size: 15px;
-  --ll-tint: color-mix(in srgb, var(--lavenderline-accent) 13%, transparent);
+  --ll-tint: color-mix(in srgb, var(--text-accent) 12%, transparent);
   --ll-shadow: 0 1px 2px rgb(0 0 0 / 6%);
   --ll-border: 1px solid var(--background-modifier-border);
   --radius-s: calc(var(--lavenderline-radius) - 2px);
@@ -86,7 +96,7 @@ body {
   --text-selection: color-mix(in srgb, var(--lavenderline-accent) 26%, transparent);
   --background-modifier-active-hover: var(--ll-tint);
   --background-modifier-form-field: var(--background-primary);
-  --background-modifier-border-focus: var(--lavenderline-accent);
+  --background-modifier-border-focus: var(--text-accent);
   --interactive-normal: var(--ll-raised);
   --interactive-hover: var(--background-secondary-alt);
   --interactive-accent: var(--text-accent);
@@ -189,6 +199,19 @@ body:not(.is-mobile) .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-
   }
 }
 
+@media (max-width: 640px) {
+  body:not(.is-mobile) .app-container > .status-bar {
+    position: static;
+    align-self: stretch;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    border-top: var(--ll-border);
+    border-radius: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
 /* Inputs and overlays */
 body {
   --input-radius: var(--radius-m);
@@ -209,12 +232,12 @@ textarea, select, .dropdown {
 
 input:is([type="text"], [type="search"], [type="email"], [type="password"]):focus,
 textarea:focus, select:focus, .dropdown:focus-visible {
-  border-color: var(--lavenderline-accent);
+  border-color: var(--text-accent);
   box-shadow: 0 0 0 3px var(--ll-tint);
 }
 
 :is(button, .clickable-icon, .checkbox-container, .task-list-item-checkbox):focus-visible {
-  outline: 2px solid var(--lavenderline-accent);
+  outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
 
@@ -301,6 +324,12 @@ body {
   box-shadow: var(--ll-shadow);
 }
 
+.callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) {
+  border-inline-start: 3px solid var(--ll-task-star);
+}
+.callout:is([data-callout="danger"], [data-callout="error"], [data-callout="failure"]) {
+  border-inline-start: 3px solid var(--ll-task-alert);
+}
 .callout-title { color: var(--text-normal); }
 .callout-content > p:first-child { margin-top: .4em; }
 .markdown-rendered table { font-variant-numeric: tabular-nums; }
@@ -352,6 +381,12 @@ body {
 :is(.task-list-item, .HyperMD-task-line)[data-task="-"] {
   text-decoration: line-through;
   color: var(--text-muted);
+}
+
+/* A line-through on the li would also paint across descendants. */
+.task-list-item[data-task="-"]:has(> :is(ul, ol)) {
+  text-decoration: none;
+  color: inherit;
 }
 
 :is(.task-list-item, .HyperMD-task-line):is([data-task="/"], [data-task="!"], [data-task="*"], [data-task=">"], [data-task="?"], [data-task="-"]) > :is(input.task-list-item-checkbox, .task-list-label) {
